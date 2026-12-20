@@ -1,5 +1,8 @@
 import type {
+  AdvertisingPlatform,
   Campaign,
+  CampaignObjective,
+  CampaignStatusFilter,
   DailyPerformancePoint,
   DashboardAccountInfo,
   DashboardMetric,
@@ -7,10 +10,31 @@ import type {
 } from '../types';
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'overview', label: 'Overview', active: true },
-  { id: 'campaigns', label: 'Campaigns', active: false },
-  { id: 'analytics', label: 'Analytics', active: false },
-  { id: 'settings', label: 'Settings', active: false },
+  { id: 'overview', label: 'Overview', available: true },
+  { id: 'campaigns', label: 'Campaigns', available: true },
+  { id: 'analytics', label: 'Analytics', available: false },
+  { id: 'settings', label: 'Settings', available: false },
+];
+
+export const ADVERTISING_PLATFORMS: AdvertisingPlatform[] = [
+  'Google Ads',
+  'Meta Ads',
+  'LinkedIn Ads',
+  'YouTube Ads',
+];
+
+export const CAMPAIGN_OBJECTIVES: CampaignObjective[] = [
+  'Traffic',
+  'Leads',
+  'Sales',
+  'Brand Awareness',
+];
+
+export const STATUS_FILTER_OPTIONS: CampaignStatusFilter[] = [
+  'All',
+  'Active',
+  'Paused',
+  'Completed',
 ];
 
 export const SAMPLE_ACCOUNT_INFO: DashboardAccountInfo = {
@@ -88,7 +112,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-01',
     name: 'Holiday Search — High Intent',
-    channel: 'Google Search',
+    platform: 'Google Ads',
+    objective: 'Sales',
     status: 'Active',
     budget: 18000,
     spend: 15420,
@@ -99,7 +124,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-02',
     name: 'Q4 Product Retargeting',
-    channel: 'Meta Ads',
+    platform: 'Meta Ads',
+    objective: 'Sales',
     status: 'Active',
     budget: 12000,
     spend: 10850,
@@ -110,7 +136,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-03',
     name: 'Enterprise Lead Generation',
-    channel: 'LinkedIn Ads',
+    platform: 'LinkedIn Ads',
+    objective: 'Leads',
     status: 'Active',
     budget: 10500,
     spend: 8740,
@@ -121,7 +148,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-04',
     name: 'Winter Brand Awareness Video',
-    channel: 'YouTube Ads',
+    platform: 'YouTube Ads',
+    objective: 'Brand Awareness',
     status: 'Paused',
     budget: 8000,
     spend: 5310,
@@ -132,7 +160,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-05',
     name: 'Black Friday Flash Promotion',
-    channel: 'Multi-Channel',
+    platform: 'Google Ads',
+    objective: 'Sales',
     status: 'Completed',
     budget: 6000,
     spend: 5980,
@@ -143,7 +172,8 @@ export const SAMPLE_CAMPAIGNS: Campaign[] = [
   {
     id: 'cmp-06',
     name: 'Lookalike Prospecting — US',
-    channel: 'Meta Ads',
+    platform: 'Meta Ads',
+    objective: 'Traffic',
     status: 'Paused',
     budget: 4500,
     spend: 1950,

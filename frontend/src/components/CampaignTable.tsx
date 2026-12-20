@@ -1,22 +1,14 @@
-import type { Campaign, CampaignStatus } from '../types';
+import type { Campaign } from '../types';
+import {
+  formatCurrency,
+  formatNumber,
+  formatRoas,
+} from '../utils/campaignHelpers';
+import { StatusBadge } from './StatusBadge';
 
 interface CampaignTableProps {
   campaigns: Campaign[];
 }
-
-const currencyFormatter = new Intl.NumberFormat('en-US', {
-  style: 'currency',
-  currency: 'USD',
-  maximumFractionDigits: 0,
-});
-
-const numberFormatter = new Intl.NumberFormat('en-US');
-
-const STATUS_CLASS_MAP: Record<CampaignStatus, string> = {
-  Active: 'status-badge status-badge--active',
-  Paused: 'status-badge status-badge--paused',
-  Completed: 'status-badge status-badge--completed',
-};
 
 export function CampaignTable({ campaigns }: CampaignTableProps) {
   return (
@@ -30,8 +22,8 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
             <span className="sample-pill">Sample Data</span>
           </div>
           <p className="panel-subtitle">
-            Showing {campaigns.length} sample campaigns across active, paused,
-            and completed statuses.
+            Showing {campaigns.length} campaign{campaigns.length === 1 ? '' : 's'}{' '}
+            across active, paused, and completed statuses.
           </p>
         </div>
       </div>
@@ -60,37 +52,41 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
             </tr>
           </thead>
           <tbody>
-            {campaigns.map((campaign) => (
-              <tr key={campaign.id}>
-                <td>
-                  <div className="campaign-name-cell">
-                    <span className="campaign-name">{campaign.name}</span>
-                    <span className="campaign-channel">{campaign.channel}</span>
-                  </div>
-                </td>
-                <td>
-                  <span className={STATUS_CLASS_MAP[campaign.status]}>
-                    <span className="status-dot" aria-hidden="true" />
-                    {campaign.status}
-                  </span>
-                </td>
-                <td className="num-col">
-                  {currencyFormatter.format(campaign.budget)}
-                </td>
-                <td className="num-col">
-                  {currencyFormatter.format(campaign.spend)}
-                </td>
-                <td className="num-col">
-                  {numberFormatter.format(campaign.clicks)}
-                </td>
-                <td className="num-col">
-                  {numberFormatter.format(campaign.conversions)}
-                </td>
-                <td className="num-col roas-cell">
-                  {campaign.roas.toFixed(1)}x
+            {campaigns.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="table-empty-cell">
+                  No campaigns currently in this session. Open Campaigns to
+                  create one.
                 </td>
               </tr>
-            ))}
+            ) : (
+              campaigns.map((campaign) => (
+                <tr key={campaign.id}>
+                  <td>
+                    <div className="campaign-name-cell">
+                      <span className="campaign-name">{campaign.name}</span>
+                      <span className="campaign-channel">
+                        {campaign.platform}
+                      </span>
+                    </div>
+                  </td>
+                  <td>
+                    <StatusBadge status={campaign.status} />
+                  </td>
+                  <td className="num-col">
+                    {formatCurrency(campaign.budget)}
+                  </td>
+                  <td className="num-col">{formatCurrency(campaign.spend)}</td>
+                  <td className="num-col">{formatNumber(campaign.clicks)}</td>
+                  <td className="num-col">
+                    {formatNumber(campaign.conversions)}
+                  </td>
+                  <td className="num-col roas-cell">
+                    {formatRoas(campaign.roas)}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

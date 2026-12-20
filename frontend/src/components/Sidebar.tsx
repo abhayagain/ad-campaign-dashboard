@@ -5,10 +5,12 @@ import {
   Settings,
   TrendingUp,
 } from 'lucide-react';
-import type { NavItem, NavSectionId } from '../types';
+import type { ActivePage, NavItem, NavSectionId } from '../types';
 
 interface SidebarProps {
   items: NavItem[];
+  activePage: ActivePage;
+  onSelectPage: (page: ActivePage) => void;
   accountName: string;
 }
 
@@ -25,7 +27,12 @@ function renderNavIcon(id: NavSectionId) {
   }
 }
 
-export function Sidebar({ items, accountName }: SidebarProps) {
+export function Sidebar({
+  items,
+  activePage,
+  onSelectPage,
+  accountName,
+}: SidebarProps) {
   return (
     <aside className="sidebar" aria-label="Primary navigation">
       <div className="sidebar-brand">
@@ -41,26 +48,47 @@ export function Sidebar({ items, accountName }: SidebarProps) {
       <nav className="sidebar-nav">
         <div className="sidebar-section-label">Workspace</div>
         <ul className="sidebar-nav-list">
-          {items.map((item) => (
-            <li key={item.id}>
-              <div
-                className={
-                  item.active
-                    ? 'sidebar-nav-item sidebar-nav-item--active'
-                    : 'sidebar-nav-item sidebar-nav-item--upcoming'
-                }
-                aria-current={item.active ? 'page' : undefined}
-              >
-                <span className="sidebar-nav-icon">
-                  {renderNavIcon(item.id)}
-                </span>
-                <span className="sidebar-nav-label">{item.label}</span>
-                {!item.active && (
-                  <span className="sidebar-nav-soon">Phase 2</span>
-                )}
-              </div>
-            </li>
-          ))}
+          {items.map((item) => {
+            if (
+              item.available &&
+              (item.id === 'overview' || item.id === 'campaigns')
+            ) {
+              const targetPage: ActivePage = item.id;
+              const isActive = activePage === targetPage;
+
+              return (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={
+                      isActive
+                        ? 'sidebar-nav-item sidebar-nav-button sidebar-nav-item--active'
+                        : 'sidebar-nav-item sidebar-nav-button'
+                    }
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => onSelectPage(targetPage)}
+                  >
+                    <span className="sidebar-nav-icon">
+                      {renderNavIcon(item.id)}
+                    </span>
+                    <span className="sidebar-nav-label">{item.label}</span>
+                  </button>
+                </li>
+              );
+            }
+
+            return (
+              <li key={item.id}>
+                <div className="sidebar-nav-item sidebar-nav-item--upcoming">
+                  <span className="sidebar-nav-icon">
+                    {renderNavIcon(item.id)}
+                  </span>
+                  <span className="sidebar-nav-label">{item.label}</span>
+                  <span className="sidebar-nav-soon">Upcoming</span>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </nav>
 
