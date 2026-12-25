@@ -1,105 +1,56 @@
-import cors from 'cors';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import dotenv from 'dotenv';
-import express, { type Request, type Response } from 'express';
-import {
-  campaigns,
-  createCampaign,
-  deleteCampaignById,
-  findCampaignById,
-  updateCampaignById,
-} from './data/campaigns.js';
-import { validateCampaignBody } from './utils/campaignValidation.js';
+import { createApp } from './app.js';
+import { initializeStoreFromEnv } from './db/createStore.js';
 
-dotenv.config();
+export { createApp } from './app.js';
+export {
+  createStoreFromEnv,
+  initializeStoreFromEnv,
+} from './db/createStore.js';
+export { PrismaCampaignStore } from './db/prismaStore.js';
+export { SqliteCampaignStore } from './db/sqliteStore.js';
 
-const app = express();
-const PORT = Number(process.env.PORT) || 3001;
-const FRONTEND_ORIGIN = process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
-
-app.use(
-  cors({
-    origin: FRONTEND_ORIGIN,
-  }),
-);
-app.use(express.json());
-
-app.get('/api/health', (_req: Request, res: Response) => {
-  res.status(200).json({
-    status: 'ok',
-    message: 'AdMetrics backend is running',
-  });
-});
-
-app.get('/api/campaigns', (_req: Request, res: Response) => {
-  res.status(200).json(campaigns);
-});
-
-app.post('/api/campaigns', (req: Request, res: Response) => {
-  const validation = validateCampaignBody(req.body);
-
-  if (!validation.valid) {
-    res.status(400).json({
-      error: 'Invalid campaign data',
-      errors: validation.errors,
-    });
-    return;
+function isMainEntrypoint(): boolean {
+  const entryArg = process.argv[1];
+  if (!entryArg) {
+    return false;
   }
-
-  const newCampaign = createCampaign(validation.data);
-  res.status(201).json(newCampaign);
-});
-
-function extractRouteId(param: string | string[] | undefined): string {
-  if (Array.isArray(param)) {
-    return param[0] ?? '';
-  }
-  return param ?? '';
+  return import.meta.url === pathToFileURL(resolve(entryArg)).href;
 }
 
-app.put('/api/campaigns/:id', (req: Request, res: Response) => {
-  const campaignId = extractRouteId(req.params.id);
+export async function startServer() {
+  dotenv.config();
 
-  if (!campaignId || !findCampaignById(campaignId)) {
-    res.status(404).json({
-      error: `Campaign with ID "${campaignId}" was not found.`,
+  const port = Number(process.env.PORT) || 3001;
+  const host = process.env.HOST?.trim() || 'localhost';
+  const frontendOrigin =
+    process.env.FRONTEND_ORIGIN || 'http://localhost:5173';
+
+  const store = await initializeStoreFromEnv();
+  const app = createApp({ store, frontendOrigin });
+
+  const server = app.listen(port, host, () => {
+    console.log(
+      `AdMetrics backend (${store.driverName}) listening on http://${host}:${port}`,
+    );
+  });
+
+  const shutdown = () => {
+    server.close(() => {
+      void store.close().finally(() => {
+        process.exit(0);
+      });
     });
-    return;
-  }
+  };
 
-  const validation = validateCampaignBody(req.body);
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
 
-  if (!validation.valid) {
-    res.status(400).json({
-      error: 'Invalid campaign data',
-      errors: validation.errors,
-    });
-    return;
-  }
+  return { app, server, store };
+}
 
-  const updatedCampaign = updateCampaignById(campaignId, validation.data);
-  if (!updatedCampaign) {
-    res.status(404).json({
-      error: `Campaign with ID "${campaignId}" was not found.`,
-    });
-    return;
-  }
-
-  res.status(200).json(updatedCampaign);
-});
-
-app.delete('/api/campaigns/:id', (req: Request, res: Response) => {
-  const campaignId = extractRouteId(req.params.id);
-
-  if (!campaignId || !deleteCampaignById(campaignId)) {
-    res.status(404).json({
-      error: `Campaign with ID "${campaignId}" was not found.`,
-    });
-    return;
-  }
-
-  res.status(204).send();
-});
-
-app.listen(PORT, () => {
-  console.log(`AdMetrics backend listening on http://localhost:${PORT}`);
-});
+if (isMainEntrypoint()) {
+  void startServer();
+}
