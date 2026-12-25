@@ -8,6 +8,7 @@ const STATUS_CLASS_MAP: Record<CampaignStatus, string> = {
   Active: 'status-badge status-badge--active',
   Paused: 'status-badge status-badge--paused',
   Completed: 'status-badge status-badge--completed',
+  Archived: 'status-badge status-badge--archived',
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {

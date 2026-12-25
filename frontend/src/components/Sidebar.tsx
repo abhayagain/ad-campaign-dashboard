@@ -49,43 +49,26 @@ export function Sidebar({
         <div className="sidebar-section-label">Workspace</div>
         <ul className="sidebar-nav-list">
           {items.map((item) => {
-            if (
-              item.available &&
-              (item.id === 'overview' || item.id === 'campaigns')
-            ) {
-              const targetPage: ActivePage = item.id;
-              const isActive = activePage === targetPage;
-
-              return (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={
-                      isActive
-                        ? 'sidebar-nav-item sidebar-nav-button sidebar-nav-item--active'
-                        : 'sidebar-nav-item sidebar-nav-button'
-                    }
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => onSelectPage(targetPage)}
-                  >
-                    <span className="sidebar-nav-icon">
-                      {renderNavIcon(item.id)}
-                    </span>
-                    <span className="sidebar-nav-label">{item.label}</span>
-                  </button>
-                </li>
-              );
-            }
+            const targetPage: ActivePage = item.id;
+            const isActive = activePage === targetPage;
 
             return (
               <li key={item.id}>
-                <div className="sidebar-nav-item sidebar-nav-item--upcoming">
+                <button
+                  type="button"
+                  className={
+                    isActive
+                      ? 'sidebar-nav-item sidebar-nav-button sidebar-nav-item--active'
+                      : 'sidebar-nav-item sidebar-nav-button'
+                  }
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={() => onSelectPage(targetPage)}
+                >
                   <span className="sidebar-nav-icon">
                     {renderNavIcon(item.id)}
                   </span>
                   <span className="sidebar-nav-label">{item.label}</span>
-                  <span className="sidebar-nav-soon">Upcoming</span>
-                </div>
+                </button>
               </li>
             );
           })}
@@ -93,7 +76,7 @@ export function Sidebar({
       </nav>
 
       <div className="sidebar-footer">
-        <div className="sidebar-account-label">Sample Account</div>
+        <div className="sidebar-account-label">Workspace Account</div>
         <div className="sidebar-account-name">{accountName}</div>
       </div>
     </aside>

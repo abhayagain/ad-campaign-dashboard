@@ -1,10 +1,11 @@
+import { useEffect, useState } from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 import type { Campaign } from '../types';
 
 interface DeleteCampaignModalProps {
   campaign: Campaign;
   onCancel: () => void;
-  onConfirm: (campaign: Campaign) => void;
+  onConfirm: (campaign: Campaign) => Promise<void>;
 }
 
 export function DeleteCampaignModal({
@@ -12,12 +13,47 @@ export function DeleteCampaignModal({
   onCancel,
   onConfirm,
 }: DeleteCampaignModalProps) {
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !isDeleting) {
+        onCancel();
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isDeleting, onCancel]);
+
+  async function handleConfirmClick() {
+    if (isDeleting) {
+      return;
+    }
+
+    setIsDeleting(true);
+    setApiError(null);
+
+    try {
+      await onConfirm(campaign);
+    } catch (error) {
+      setApiError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to delete campaign. Please try again.',
+      );
+    } finally {
+      setIsDeleting(false);
+    }
+  }
+
   return (
     <div
       className="modal-backdrop"
       role="presentation"
       onClick={(event) => {
-        if (event.target === event.currentTarget) {
+        if (!isDeleting && event.target === event.currentTarget) {
           onCancel();
         }
       }}
@@ -41,6 +77,7 @@ export function DeleteCampaignModal({
             type="button"
             className="modal-close-btn"
             aria-label="Close confirmation dialog"
+            disabled={isDeleting}
             onClick={onCancel}
           >
             <X size={18} aria-hidden="true" />
@@ -48,6 +85,12 @@ export function DeleteCampaignModal({
         </div>
 
         <div className="delete-modal-body">
+          {apiError && (
+            <div className="modal-api-error" role="alert">
+              {apiError}
+            </div>
+          )}
+
           <p className="delete-modal-text">
             Are you sure you want to delete{' '}
             <strong className="delete-campaign-name">{campaign.name}</strong>?
@@ -57,7 +100,8 @@ export function DeleteCampaignModal({
             Status: {campaign.status}
           </p>
           <p className="delete-modal-note">
-            This will remove the campaign from the current browser session.
+            This permanently deletes the campaign and its daily performance
+            history.
           </p>
         </div>
 
@@ -65,6 +109,7 @@ export function DeleteCampaignModal({
           <button
             type="button"
             className="btn btn--secondary"
+            disabled={isDeleting}
             onClick={onCancel}
           >
             Cancel
@@ -72,9 +117,10 @@ export function DeleteCampaignModal({
           <button
             type="button"
             className="btn btn--danger"
-            onClick={() => onConfirm(campaign)}
+            disabled={isDeleting}
+            onClick={() => void handleConfirmClick()}
           >
-            Delete
+            {isDeleting ? 'Deleting...' : 'Delete'}
           </button>
         </div>
       </div>

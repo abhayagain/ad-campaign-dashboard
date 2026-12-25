@@ -1,4 +1,4 @@
-import { CheckCircle2, Info, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
 import type { NotificationBanner } from '../types';
 
 interface NotificationToastProps {
@@ -17,12 +17,14 @@ export function NotificationToast({
   return (
     <div
       className={`toast-banner toast-banner--${notification.tone}`}
-      role="status"
-      aria-live="polite"
+      role={notification.tone === 'error' ? 'alert' : 'status'}
+      aria-live={notification.tone === 'error' ? 'assertive' : 'polite'}
     >
       <span className="toast-icon" aria-hidden="true">
         {notification.tone === 'success' ? (
           <CheckCircle2 size={18} />
+        ) : notification.tone === 'error' ? (
+          <AlertCircle size={18} />
         ) : (
           <Info size={18} />
         )}

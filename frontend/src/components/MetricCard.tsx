@@ -38,9 +38,8 @@ export function MetricCard({ metric }: MetricCardProps) {
 
       <div className="metric-card-footer">
         <span className={`metric-delta metric-delta--${metric.trend}`}>
-          {metric.sampleComparison}
+          {metric.supportingText}
         </span>
-        <span className="metric-comparison-note">{metric.comparisonLabel}</span>
       </div>
     </article>
   );
